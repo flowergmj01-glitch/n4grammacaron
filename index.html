@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N4 文法マカロン</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Kiwi+Maru:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #fff0f5; /* Lavender blush */
+            background-image: 
+                radial-gradient(#ffd1dc 15%, transparent 16%), 
+                radial-gradient(#ffd1dc 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            overflow-x: hidden;
+            color: #5a4b4b;
+        }
+
+        .kiwi-font {
+            font-family: 'Kiwi Maru', serif;
+        }
+
+        /* Macaron CSS Art */
+        .macaron-container {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .macaron-container:hover {
+            transform: translateY(-8px) scale(1.05);
+        }
+        .macaron-container:active {
+            transform: translateY(2px) scale(0.95);
+        }
+        
+        .macaron-top {
+            width: 150px;
+            height: 60px;
+            border-radius: 75px 75px 25px 25px;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4a4a4a;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+            border: 2px solid rgba(0,0,0,0.05);
+            padding-top: 10px;
+            text-align: center;
+            line-height: 1.2;
+            padding-left: 10px;
+            padding-right: 10px;
+            word-break: keep-all;
+        }
+        .macaron-filling {
+            width: 140px;
+            height: 14px;
+            border-radius: 10px;
+            background-color: #fffaf0;
+            margin: -5px auto;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .macaron-bottom {
+            width: 150px;
+            height: 40px;
+            border-radius: 25px 25px 75px 75px;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.15), 0 10px 15px rgba(0,0,0,0.1);
+            border: 2px solid rgba(0,0,0,0.05);
+        }
+
+        /* Palette Classes */
+        .m-pink .macaron-top, .m-pink .macaron-bottom { background-color: #ffb3ba; }
+        .m-mint .macaron-top, .m-mint .macaron-bottom { background-color: #baffc9; }
+        .m-blue .macaron-top, .m-blue .macaron-bottom { background-color: #bae1ff; }
+        .m-lemon .macaron-top, .m-lemon .macaron-bottom { background-color: #ffffba; }
+        .m-lavender .macaron-top, .m-lavender .macaron-bottom { background-color: #e6b3ff; }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-3deg); }
+            50% { transform: translateX(8px) rotate(3deg); }
+            75% { transform: translateX(-8px) rotate(-3deg); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeOutUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-30px); opacity: 0; }
+        }
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            animation: fadeOutUp 1s ease-out forwards;
+            z-index: 50;
+        }
+
+        /* Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 selection:bg-pink-300 selection:text-white">
+
+    <div id="app" class="relative w-full max-w-2xl mx-auto min-h-[600px] flex flex-col justify-center">
+        
+        <!-- ================= START SCREEN ================= -->
+        <div id="start-screen" class="glass-panel rounded-3xl p-8 md:p-12 text-center animate-pop">
+            <div class="text-6xl mb-4 animate-float">🧁</div>
+            <h1 class="kiwi-font text-3xl md:text-4xl font-bold text-pink-500 mb-2">マカロン文法ベーカリー</h1>
+            <p class="text-lg text-gray-500 mb-8 font-bold">JLPT N4 Grammar Sweet Test</p>
+            
+            <p class="text-md text-gray-600 mb-8 leading-relaxed">
+                ようこそ！<br>正しい答えのマカロンを選んでね！
+            </p>
+
+            <button onclick="startGame()" class="bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-bold py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105 text-xl">
+                ゲームスタート
+            </button>
+        </div>
+
+        <!-- ================= GAME SCREEN ================= -->
+        <div id="game-screen" class="hide flex-col items-center w-full">
+            
+            <!-- Header: Progress & Lives -->
+            <div class="w-full flex justify-between items-center mb-6 px-4">
+                <div class="glass-panel rounded-full px-6 py-2 shadow-sm flex items-center gap-2">
+                    <span class="text-xl font-bold text-pink-500" id="question-counter">Q 1/10</span>
+                </div>
+                <div class="glass-panel rounded-full px-4 py-2 shadow-sm flex items-center gap-1 text-2xl" id="lives-container">
+                    <!-- Lives will be injected here -->
+                    ❤️ ❤️ ❤️
+                </div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="w-full glass-panel rounded-3xl p-8 mb-10 text-center relative shadow-md animate-pop">
+                <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-white border-4 border-pink-200 text-pink-400 rounded-full w-12 h-12 flex items-center justify-center font-bold text-2xl shadow-sm">
+                    ?
+                </div>
+                <h2 id="question-text" class="kiwi-font text-2xl md:text-3xl font-bold text-gray-700 mt-4 leading-loose tracking-wide">
+                    友達を待っている<span class="inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500">　　</span>、本を読んでいました。
+                </h2>
+            </div>
+
+            <!-- Macarons (Options) Plate -->
+            <div class="w-full glass-panel rounded-full pt-10 pb-6 px-4 flex flex-col sm:flex-row justify-center items-center gap-8 shadow-inner relative">
+                <!-- Decorative Plate inner line -->
+                <div class="absolute inset-2 border-2 border-dashed border-gray-300 rounded-full opacity-50 pointer-events-none hidden sm:block"></div>
+                
+                <div id="options-container" class="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-10 w-full z-10">
+                    <!-- Macarons injected via JS -->
+                </div>
+            </div>
+
+            <!-- Feedback Overlay (Correct/Wrong) -->
+            <div id="feedback-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300 z-50">
+                <div id="feedback-icon" class="text-9xl filter drop-shadow-lg">⭕</div>
+            </div>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="hide glass-panel rounded-3xl p-8 md:p-12 text-center animate-pop relative overflow-hidden">
+            <h2 class="kiwi-font text-4xl font-bold text-pink-500 mb-6">お疲れ様でした！</h2>
+            
+            <div class="text-8xl mb-4" id="result-emoji">👩‍🍳</div>
+            
+            <div class="text-2xl font-bold text-gray-600 mb-2">スコア (Score)</div>
+            <div class="text-5xl font-extrabold text-rose-500 mb-6" id="final-score">10 / 10</div>
+            
+            <div class="bg-pink-50 rounded-2xl p-6 mb-8 border border-pink-100">
+                <h3 class="text-xl font-bold text-gray-700 mb-2" id="result-title">三ツ星パティシエ！</h3>
+                <p class="text-gray-600" id="result-message">N4の文法は完璧ですね！素晴らしいです。</p>
+            </div>
+
+            <button onclick="resetGame()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow-md transform transition hover:-translate-y-1">
+                もう一度プレイ (Play Again)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Synthesizers for cute sounds
+        let synth, errorSynth;
+        let audioInitialized = false;
+
+        function initAudio() {
+            if (audioInitialized) return;
+            Tone.start();
+            
+            // Sweet happy synth for correct answers
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.01, decay: 0.1, sustain: 0.3, release: 1 }
+            }).toDestination();
+            synth.volume.value = -10;
+
+            // Low plonk for wrong answers
+            errorSynth = new Tone.MembraneSynth({
+                pitchDecay: 0.05,
+                octaves: 2,
+                oscillator: { type: "square" },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.1 }
+            }).toDestination();
+            errorSynth.volume.value = -15;
+
+            audioInitialized = true;
+        }
+
+        // Play sounds
+        function playCorrectSound() {
+            if(!audioInitialized) return;
+            const now = Tone.now();
+            synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+        }
+
+        function playWrongSound() {
+            if(!audioInitialized) return;
+            errorSynth.triggerAttackRelease("C3", "8n");
+        }
+
+        // ================= GAME DATA =================
+        const grammarQuestions = [
+            { grammar: "終わる", q: "この本はもう読み<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["終わりました", "だしました", "続けました"], ans: "終わりました" },
+            { grammar: "かもしれない", q: "午後から雨が降る<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["かもしれません", "はずです", "べきです"], ans: "かもしれません" },
+            { grammar: "ことがある", q: "会社が近いのでときどき自転車で行く<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ことがあります", "ことができます", "ことにします"], ans: "ことがあります" },
+            { grammar: "すぎる", q: "ご飯を食べ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>動けません。", options: ["すぎて", "ながら", "だして"], ans: "すぎて" },
+            { grammar: "がる", q: "妹はケーキを食べ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["たがっています", "たいです", "てあります"], ans: "たがっています" },
+            { grammar: "ところだ", q: "ちょうど今から出かける<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ところです", "ばかりです", "はずです"], ans: "ところです" },
+            { grammar: "はずだ", q: "今日は日曜日だから、銀行は閉まっている<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["はずです", "べきです", "かもしれません"], ans: "はずです" },
+            { grammar: "まま", q: "くつをはいた<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>入ってください。", options: ["まま", "っぱなし", "きり"], ans: "まま" },
+            { grammar: "あいだ", q: "友達を待っている<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、本を読んでいました。", options: ["あいだ", "あいだに", "うちに"], ans: "あいだ" },
+            { grammar: "お〜になる", q: "社長はもうお帰り<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["になりました", "しました", "させました"], ans: "になりました" },
+            { grammar: "お〜する", q: "重いですね。私がお持ち<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["します", "になります", "させます"], ans: "します" },
+            { grammar: "受身", q: "私は先生に<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ほめられました", "ほめさせました", "ほめました"], ans: "ほめられました" },
+            { grammar: "使役", q: "母は弟に部屋の掃除を<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["させました", "されました", "しました"], ans: "させました" },
+            { grammar: "使役受身", q: "私は母に無理やりピアノを<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["習わせられました", "習われました", "習わせました"], ans: "習わせられました" },
+            { grammar: "てしまう", q: "大切なパスポートを落として<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["しまいました", "おきました", "ありました"], ans: "しまいました" },
+            { grammar: "ておく", q: "友達が来る前に、ビールを冷やして<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["おきます", "あります", "しまいます"], ans: "おきます" },
+            { grammar: "てある", q: "カレンダーに予定が書い<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てあります", "ておきます", "ています"], ans: "てあります" },
+            { grammar: "ばかり", q: "彼は今、日本に着いた<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ばかりです", "ためです", "そうです"], ans: "ばかりです" },
+            { grammar: "ように", q: "後ろの人にも聞こえる<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、大きな声で話しました。", options: ["ように", "ために", "そうに"], ans: "ように" },
+            { grammar: "ために", q: "新しい車を買う<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、貯金しています。", options: ["ために", "ように", "から"], ans: "ために" },
+            { grammar: "てあげる", q: "私は鈴木さんに日本語を教え<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てあげました", "てもらいました", "てくれました"], ans: "てあげました" },
+            { grammar: "てもらう", q: "私は山田さんに車を直し<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てもらいました", "てあげました", "てくれました"], ans: "てもらいました" },
+            { grammar: "てくれる", q: "田中さんが私に本を貸し<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てくれました", "てあげました", "てもらいました"], ans: "てくれました" },
+            { grammar: "ことにする", q: "健康のために、毎日走る<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ことにしました", "ことになりました", "ようにしました"], ans: "ことにしました" },
+            { grammar: "ことになる", q: "来月、大阪へ出張する<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ことになりました", "ことにしました", "ようにしました"], ans: "ことになりました" },
+            { grammar: "ようにする", q: "毎日、野菜を食べる<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ようにしています", "ことにしています", "ようになります"], ans: "ようにしています" },
+            { grammar: "ようになる", q: "練習して、少し泳げる<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ようになりました", "ようにしました", "ことになりました"], ans: "ようになりました" },
+            { grammar: "そう（様態）", q: "このケーキ、とてもおいし<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["そうですね", "らしいですね", "みたいですね"], ans: "そうですね" },
+            { grammar: "そう（伝聞）", q: "天気予報によると、明日は雨が降る<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["そうです", "らしいです", "ようです"], ans: "そうです" },
+            { grammar: "らしい", q: "山田さんは昨日から休んでいますが、風邪<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["らしいです", "みたいです", "そうです"], ans: "らしいです" },
+            { grammar: "ようだ", q: "誰もいませんね。みんなもう帰った<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["ようです", "そうです", "らしいです"], ans: "ようです" },
+            { grammar: "やすい", q: "このペンは太くて書き<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["やすいです", "にくいです", "たいです"], ans: "やすいです" },
+            { grammar: "にくい", q: "この薬は苦くて飲み<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["にくいです", "やすいです", "ないです"], ans: "にくいです" },
+            { grammar: "し〜し", q: "このアパートは駅からも近い<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、安いです。", options: ["し", "て", "から"], ans: "し" },
+            { grammar: "ていく", q: "これからも日本語の勉強を続け<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>つもりです。", options: ["ていく", "てくる", "てみる"], ans: "ていく" },
+            { grammar: "てくる", q: "秋になって、だんだん涼しくなっ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てきました", "ていきました", "てみました"], ans: "てきました" },
+            { grammar: "なさい", q: "もう遅いから、早く寝<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["なさい", "てはいけません", "てもいいです"], ans: "なさい" },
+            { grammar: "な", q: "危ないから、あの部屋に入る<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["な", "ない", "ません"], ans: "な" },
+            { grammar: "てもいい", q: "すみません、ここに座っ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てもいいですか", "てはいけませんか", "なければなりませんか"], ans: "てもいいですか" },
+            { grammar: "てはいけない", q: "美術館の中で写真を撮っ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["てはいけません", "てもいいです", "なければなりません"], ans: "てはいけません" },
+            { grammar: "なければならない", q: "明日までにレポートを出さ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["なければなりません", "なくてもいいです", "てはいけません"], ans: "なければなりません" },
+            { grammar: "なくてもいい", q: "熱が下がったから、もう薬を飲ま<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["なくてもいいです", "なければなりません", "てはいけません"], ans: "なくてもいいです" },
+            { grammar: "ば", q: "お金があれ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、旅行に行きたいです。", options: ["ば", "たら", "なら"], ans: "ば" },
+            { grammar: "たら", q: "もし雨が降っ<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、試合は中止です。", options: ["たら", "れば", "と"], ans: "たら" },
+            { grammar: "なら", q: "北海道へ行く<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>、夏がいいですよ。", options: ["なら", "ば", "たら"], ans: "なら" },
+            { grammar: "といい", q: "明日の試験、合格する<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["といいですね", "ばいいですね", "たらいいですね"], ans: "といいですね" },
+            { grammar: "たらどう", q: "疲れているなら、少し休ん<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["だらどうですか", "だらいいですか", "でもいいですか"], ans: "だらどうですか" },
+            { grammar: "みたいだ", q: "今日のテストは、とても難しかった<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["みたいだ", "らしいだ", "そうだ"], ans: "みたいだ" },
+            { grammar: "にする", q: "飲み物はコーヒー<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>します。", options: ["に", "を", "が"], ans: "に" },
+            { grammar: "だす", q: "突然、空が暗くなって、雨が降り<span class='inline-block w-16 border-b-4 border-pink-400 mx-2 text-pink-500'>　　</span>。", options: ["だしました", "はじめました", "おわりました"], ans: "だしました" }
+        ];
+
+        // Palettes for Macarons
+        const palettes = ['m-pink', 'm-mint', 'm-blue', 'm-lemon', 'm-lavender'];
+
+        // Game State
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let lives = 5;
+        let isProcessing = false;
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            game: document.getElementById('game-screen'),
+            result: document.getElementById('result-screen')
+        };
+        const els = {
+            qText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            qCounter: document.getElementById('question-counter'),
+            livesContainer: document.getElementById('lives-container'),
+            overlay: document.getElementById('feedback-overlay'),
+            icon: document.getElementById('feedback-icon'),
+            app: document.getElementById('app')
+        };
+
+        // ================= GAME LOGIC =================
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.add('hide'));
+            screens[screenName].classList.remove('hide');
+        }
+
+        // Fisher-Yates Shuffle
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            initAudio();
+            // Reset state
+            currentQuestions = shuffle([...grammarQuestions]).slice(0, 50); // Take 50 questions
+            currentIndex = 0;
+            score = 0;
+            lives = 5;
+            updateLives();
+            switchScreen('game');
+            loadQuestion();
+        }
+
+        function updateLives() {
+            let hearts = "";
+            for(let i=0; i<5; i++) {
+                hearts += (i < lives) ? "❤️ " : "🖤 ";
+            }
+            els.livesContainer.innerHTML = hearts;
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= currentQuestions.length || lives <= 0) {
+                endGame();
+                return;
+            }
+
+            isProcessing = false;
+            const qData = currentQuestions[currentIndex];
+            
+            els.qCounter.innerText = `Q ${currentIndex + 1} / ${currentQuestions.length}`;
+            els.qText.innerHTML = qData.q;
+            els.optionsContainer.innerHTML = '';
+
+            // Shuffle options and assign random palettes
+            let currentOptions = shuffle([...qData.options]);
+            let availablePalettes = shuffle([...palettes]);
+
+            currentOptions.forEach((opt, idx) => {
+                const palette = availablePalettes[idx % availablePalettes.length];
+                
+                // Constructing the Macaron Button
+                const btn = document.createElement('button');
+                btn.className = `macaron-container group relative flex flex-col items-center justify-center cursor-pointer ${palette}`;
+                btn.onclick = (e) => handleAnswer(opt, qData.ans, btn, e);
+                
+                btn.innerHTML = `
+                    <div class="macaron-top transition-colors">${opt}</div>
+                    <div class="macaron-filling"></div>
+                    <div class="macaron-bottom transition-colors"></div>
+                `;
+                els.optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, correct, btnElement, event) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            const isCorrect = (selected === correct);
+
+            if (isCorrect) {
+                score++;
+                playCorrectSound();
+                showFeedback(true);
+                createSparkles(event.clientX, event.clientY);
+                
+                // Visual "bite" effect on the macaron
+                const topShell = btnElement.querySelector('.macaron-top');
+                topShell.innerHTML = "✨ 正解 ✨";
+                topShell.classList.add('bg-white', 'text-pink-500');
+
+                setTimeout(() => {
+                    currentIndex++;
+                    loadQuestion();
+                }, 1200);
+
+            } else {
+                lives--;
+                updateLives();
+                playWrongSound();
+                showFeedback(false);
+                
+                // Shake effect on wrong macaron
+                btnElement.classList.add('animate-shake');
+                const topShell = btnElement.querySelector('.macaron-top');
+                topShell.classList.add('opacity-50');
+                
+                setTimeout(() => {
+                    btnElement.classList.remove('animate-shake');
+                    if (lives <= 0) {
+                        endGame();
+                    } else {
+                        currentIndex++;
+                        loadQuestion();
+                    }
+                }, 1200);
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            els.overlay.classList.remove('opacity-0');
+            if (isCorrect) {
+                els.icon.innerText = "⭕";
+                els.icon.className = "text-9xl filter drop-shadow-lg text-green-400 animate-pop";
+            } else {
+                els.icon.innerText = "❌";
+                els.icon.className = "text-9xl filter drop-shadow-lg text-red-500 animate-pop";
+            }
+            
+            setTimeout(() => {
+                els.overlay.classList.add('opacity-0');
+                els.icon.className = ""; // reset
+            }, 800);
+        }
+
+        function createSparkles(x, y) {
+            const emojis = ['✨', '💖', '🍬', '🍡'];
+            for (let i = 0; i < 5; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                // Random offset
+                const offsetX = (Math.random() - 0.5) * 100;
+                const offsetY = (Math.random() - 0.5) * 100;
+                
+                el.style.left = `${x + offsetX}px`;
+                el.style.top = `${y + offsetY}px`;
+                
+                document.body.appendChild(el);
+                
+                setTimeout(() => { el.remove(); }, 1000);
+            }
+        }
+
+        function endGame() {
+            switchScreen('result');
+            document.getElementById('final-score').innerText = `${score} / ${currentQuestions.length}`;
+            
+            const titleEl = document.getElementById('result-title');
+            const msgEl = document.getElementById('result-message');
+            const emojiEl = document.getElementById('result-emoji');
+
+            if (score === 50) {
+                titleEl.innerText = "三ツ星パティシエ！ (3-Star Patissier)";
+                msgEl.innerText = "N4の文法は完璧ですね！素晴らしいです。";
+                emojiEl.innerText = "👨‍🍳✨";
+                titleEl.className = "text-2xl font-bold text-yellow-500 mb-2";
+            } else if (score >= 40) {
+                titleEl.innerText = "優秀なパティシエ！ (Great Patissier)";
+                msgEl.innerText = "とてもよくできました！あともう少しで完璧です。";
+                emojiEl.innerText = "🍰👍";
+                titleEl.className = "text-2xl font-bold text-pink-500 mb-2";
+            } else if (score >= 25) {
+                titleEl.innerText = "見習いパティシエ (Apprentice)";
+                msgEl.innerText = "基本はできています。復習してもう一度チャレンジしましょう！";
+                emojiEl.innerText = "🧁💪";
+                titleEl.className = "text-2xl font-bold text-blue-500 mb-2";
+            } else {
+                titleEl.innerText = "味見係 (Taste Tester)";
+                msgEl.innerText = "甘いものを食べて、N4の文法をもう一度復習しましょう！";
+                emojiEl.innerText = "🍩💦";
+                titleEl.className = "text-2xl font-bold text-gray-500 mb-2";
+            }
+        }
+
+        function resetGame() {
+            startGame();
+        }
+
+    </script>
+</body>
+</html>
